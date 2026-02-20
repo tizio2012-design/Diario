@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Diario</title>
+<style>
+    body {
+        font-family: Garamond, serif;
+        background: #f7faff;
+        margin: 0;
+        padding: 20px;
+        color: #333;
+    }
+    .container {
+        max-width: 1500px;
+        margin: auto;
+        background: #ffffff;
+        padding: 15px;
+        border-radius: 12px;
+        box-shadow: 0 0 12px rgba(0,0,0,0.15);
+        display: flex;
+        gap: 20px;
+    }
+    .left { width: 50%; }
+    .right { 
+        width: 25%; 
+        background: #f0f7ff; 
+        padding: 8px;
+        border-radius: 10px; 
+        border: 1px solid #bcd9ff; 
+    }
+    .right2 { 
+        width: 25%; 
+        background: #f7faff; 
+        padding: 8px; 
+        border-radius: 10px; 
+        border: 1px solid #d0e0ff; 
+    }
+    .right h2, .right2 h2 {
+        text-align: center;
+        color: #2a6fdb;
+        background: #d9ecff;
+        margin-bottom: 10px;
+        margin-top: 0;
+        font-size: 20px;
+        padding: 8px;
+        border-radius: 8px;
+        border-left: 4px solid #2a6fdb;
+    }
+    .right .box, .right2 .box {
+        margin-bottom: 3px;         /* ridotto */
+        padding-bottom: 2px;        /* ridotto */
+        border-bottom: 1px solid #cfe3ff;
+        line-height: 1.1;            /* ridotto */
+        font-size: 12px;             /* ridotto */
+    }
+    .right label, .right2 label {
+        font-weight: bold;
+        display: block;
+        margin-bottom: 5px;
+    }
+    .right input[type="text"], .right2 input[type="text"] {
+        width: 45%;
+        padding: 4px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        margin-right: 8px;
+        font-family: Garamond, serif;
+    }
+    .inline {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    input[type="checkbox"] {
+        transform: scale(1.1);
+        margin-right: 5px;
+    }
+    #addMotivoBtn, #inserisciContrattoBtn, #inserisciContrattoSecondarioBtn, #inserisciInteressiBtn, #inserisciDispositivaBtn, #inserisciAssegnazioneBtn {
+        width: 100%;
+        color: white;
+        padding: 10px;
+        border-radius: 8px;
+        margin-top: 15px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        font-size: 16px;
+        font-family: Garamond, serif;
+        font-weight: bold;
+    }
+    #addMotivoBtn { background: #2a6fdb; }
+    #inserisciContrattoBtn { background: #28a745; }
+    #inserisciContrattoSecondarioBtn { background: #ff9800; }
+    #inserisciInteressiBtn { background: #6c757d; }
+    #inserisciDispositivaBtn { background: #17a2b8; }
+    #inserisciAssegnazioneBtn { background: #ffc107; color: #333; }
+    h1 {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #1a3a6c;
+        margin-bottom: 15px;
+        margin-top: 0;
+        background: linear-gradient(135deg, #2a6fdb 0%, #1a3a6c 100%);
+        padding: 20px 25px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(42, 111, 219, 0.4);
+        font-size: 28px;
+        position: relative;
+        overflow: hidden;
+    }
+    h1 span {
+        font-size: 22px;
+        font-weight: bold;
+        color: #fff;
+        text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        z-index: 2;
+    }
+    /* Tasto segreto: la parola Diario (nessun hint visivo) */
+    #diarioSecretClick {
+        cursor: pointer;
+        color: #fff;
+        text-decoration: none;
+        border-bottom: 1px dotted rgba(255,255,255,0.3);
+    }
+    #diarioSecretClick:hover {
+        border-bottom: 1px solid white;
+    }
+    .row {
+        display: flex;
+        justify-content: flex-start;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    .row label { width: 30%; font-weight: bold; text-align: left; }
+    .row input, .row textarea, .row select {
+        width: calc(70% - 10px);
+        padding: 6px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-family: Garamond, serif;
+        font-size: 15px;
+    }
+    textarea { height: 70px; resize: none; }
+    button {
+        padding: 6px 10px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-family: Garamond, serif;
+        margin-right: 5px;
+        color: white;
+    }
+    #creaBtn { background: #17a2b8; }
+    #salvaBtn { background: #28a745; }
+    #copiaBtn { background: #007bff; }
+    #reportContrattiBtn { background: #6f42c1; line-height: 1.2; padding: 6px 8px; }
+    #contattiBtn { background: #6f42c1; }
+    #pulisciBtn { background: #dc3545; }
+    #notaOutputContainer {
+        margin-top: 25px;
+        padding: 15px;
+        background: #eef5ff;
+        border-left: 5px solid #2a6fdb;
+        border-radius: 6px;
+        font-size: 18px;
+        white-space: pre-wrap;
+        width: 92%;
+        height: 120px;
+        resize: vertical;
+        font-family: Garamond, serif;
+        overflow-y: auto;
+    }
+    /* Contatori */
+    .contatori-container {
+        display: flex;
+        gap: 20px;
+        margin-top: 15px;
+    }
+    .contatore-box {
+        background: #f0f0f0;
+        border: 2px solid #17a2b8;
+        border-radius: 8px;
+        padding: 10px;
+        text-align: center;
+        width: 120px;
+    }
+    .contatore-box .titolo {
+        font-size: 14px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+    }
+    .contatore-box .numero {
+        font-size: 28px;
+        font-weight: bold;
+        color: #17a2b8;
+    }
+    .button-group { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .button-group-left, .button-group-right { display: flex; gap: 5px; }
+    .hidden { display: none; }
+    #contrattoSelect, #contrattoSecondarioSelect, #dispositiveSelect {
+        width: 100%;
+        padding: 10px;
+        font-size: 16px;
+        font-family: Garamond, serif;
+        border-radius: 8px;
+        border: 2px solid #2a6fdb;
+        margin-bottom: 15px;
+    }
+    .section-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #ff9800;
+        margin: 20px 0 10px 0;
+        padding: 8px;
+        background: #fff8e6;
+        border-radius: 6px;
+        border-left: 3px solid #ff9800;
+    }
+    .input-large { width: 100% !important; padding: 10px !important; font-size: 16px !important; margin-top: 5px !important; }
+    
+    /* MODAL GENERALE */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.6);
+        justify-content: center;
+        align-items: center;
+    }
+    .modal-content {
+        background-color: #fefefe;
+        padding: 20px;
+        border: 2px solid #2a6fdb;
+        border-radius: 12px;
+        max-height: 85vh;
+        overflow-y: auto;
+        position: relative;
+    }
+
+    /* POPUP CONTATTI - con campi date/time */
+    #contattiModal .modal-content {
+        width: 600px;
+        padding: 18px;
+    }
+    #contattiModal .contact-section {
+        background: #f0f8ff;
+        padding: 12px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        border-left: 4px solid #2a6fdb;
+    }
+    #contattiModal .fields-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 5px;
+    }
+    #contattiModal .fields-row > div {
+        flex: 1;
+    }
+    #contattiModal .fields-row label {
+        font-size: 12px;
+        margin-bottom: 2px;
+    }
+    #contattiModal .fields-row input {
+        padding: 6px;
+        font-size: 13px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    #contattiModal .notes-section {
+        background: #fff8e6;
+        padding: 12px;
+        border-radius: 8px;
+        border-left: 4px solid #ff9800;
+        margin-bottom: 15px;
+    }
+    #contattiModal .notes-section textarea {
+        width: 100%;
+        height: 90px;
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        resize: vertical;
+        box-sizing: border-box;
+    }
+    .contact-datetime {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 12px;
+        align-items: center;
+    }
+    .contact-datetime label {
+        font-weight: bold;
+        font-size: 13px;
+        margin-right: 5px;
+    }
+    .contact-datetime input[type="date"],
+    .contact-datetime input[type="time"] {
+        padding: 6px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-family: Garamond, serif;
+        font-size: 14px;
+    }
+    #contattiModal .button-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 5px;
+        flex-wrap: wrap;
+    }
+    #contattiModal .button-row button {
+        padding: 10px 20px;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 8px;
+        border: none;
+        color: white;
+    }
+    #salvaContattiBtn { background: #28a745; }
+    #copiaDatiBtn { background: #007bff; }
+    #pulisciContattiBtn { background: #ffc107; color: #333; }
+    #chiudiContattiBtn { background: #dc3545; }
+
+    /* STILI REPORT CONTRATTI */
+    .report-header {
+        text-align: center;
+        margin-bottom: 15px;
+    }
+    .report-header h2 {
+        color: #1a3a6c;
+        margin: 5px 0;
+    }
+    .report-total {
+        font-size: 18px;
+        font-weight: bold;
+        background: #d9ecff;
+        padding: 10px;
+        border-radius: 8px;
+        margin: 15px 0;
+        text-align: center;
+    }
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 15px 0;
+        font-size: 14px;
+    }
+    .report-table th {
+        background: #2a6fdb;
+        color: white;
+        padding: 8px;
+        text-align: left;
+    }
+    .report-table td {
+        padding: 6px 8px;
+        border-bottom: 1px solid #ddd;
+        vertical-align: middle;
+    }
+    .report-table tr:nth-child(even) {
+        background: #f8f9fc;
+    }
+    .report-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 20px;
+    }
+    .report-actions button {
+        padding: 10px 20px;
+        font-size: 16px;
+        font-weight: bold;
+    }
+    #esportaReportBtn { background: #28a745; }
+    #resetReportBtn { background: #ffc107; color: #333; }
+    #chiudiReportBtn { background: #dc3545; }
+
+    /* POPUP RISERVATO - COMPATTO */
+    #secretDiaryModal .modal-content {
+        width: 1300px;
+        max-width: 95%;
+        background: #fff;
+        padding: 15px;
+    }
+    #secretDiaryModal h2 {
+        font-size: 20px;
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+    .diary-entries {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 10px;
+    }
+    .diary-entry-card {
+        background: #f9fbff;
+        border: 1px solid #b8d1ff;
+        border-radius: 8px;
+        padding: 12px;
+        display: grid;
+        grid-template-columns: 1.2fr 1.5fr 1.2fr;
+        gap: 12px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        font-size: 13px;
+        line-height: 1.3;
+    }
+    .diary-col {
+        background: white;
+        padding: 8px;
+        border-radius: 6px;
+        border-left: 3px solid #2a6fdb;
+    }
+    /* Evidenziazione colonna destra (Note personali) */
+    .diary-col.highlight-col {
+        background: #fff9c4;
+        border-left: 3px solid #ff9800;
+    }
+    .diary-col h4 {
+        margin: 0 0 6px 0;
+        color: #1a3a6c;
+        border-bottom: 1px dashed #2a6fdb;
+        padding-bottom: 3px;
+        font-size: 14px;
+    }
+    .diary-col p {
+        margin: 3px 0;
+    }
+    .diary-col strong {
+        color: #2a6fdb;
+    }
+    .diary-note-content {
+        background: #fef8e7;
+        padding: 6px;
+        border-radius: 4px;
+        border-left: 3px solid #ff9800;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 180px;
+        overflow-y: auto;
+        font-size: 12px;
+    }
+    .highlight-note {
+        background: #ffeb3b !important;
+        padding: 6px;
+        border-radius: 4px;
+        border-left: 3px solid #ff9800;
+        font-weight: 500;
+    }
+
+    /* Notifica temporanea (toast) */
+    #copyNotification {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #333;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 40px;
+        font-size: 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        z-index: 2000;
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+    }
+    #copyNotification.show {
+        opacity: 1;
+    }
+</style>
+</head>
+<body>
+<!-- Notifica per copia -->
+<div id="copyNotification">✅ Nota copiata!</div>
+
+<div class="container">
+    <div class="left">
+        <h1>
+            <div class="date-container">
+                <span class="data-text">
+                    <span id="diarioSecretClick">Diario</span> del
+                </span>
+                <span id="dataNota"></span>
+            </div>
+            <span id="progressivo">Nota 1</span>
+        </h1>
+        <!-- Dato Tecnico spostato in alto -->
+        <div class="row">
+            <label>🔧 Dato Tecnico *</label>
+            <input type="text" id="dato">
+        </div>
+        <div class="row">
+            <label>📌 Nominativo Titolare *</label>
+            <input type="text" id="titolare">
+        </div>
+        <div class="row">
+            <label>👤 Nominativo Referente</label>
+            <input type="text" id="referente">
+        </div>
+        <div class="row">
+            <label>📞 Dati di Contatto *</label>
+            <select id="contatto">
+                <option value="Dati contatto verificati" selected>Dati contatto verificati</option>
+                <option value="Dati contatto aggiornati">Dati contatto aggiornati</option>
+                <option value="Utente rifiuta di fornire / aggiornare dati contatto">Utente rifiuta di fornire / aggiornare dati contatto</option>
+            </select>
+        </div>
+        <div class="row">
+            <label>📝 Motivo *</label>
+            <textarea id="motivo"></textarea>
+        </div>
+        <div class="button-group">
+            <div class="button-group-left">
+                <button id="creaBtn">📄 Crea Nota</button>
+                <button id="copiaBtn">📋 Copia</button>
+                <button id="reportContrattiBtn">📊 Report<br>Contratti</button>
+            </div>
+            <div class="button-group-right">
+                <button id="salvaBtn">✅ Salva Nota</button>
+                <button id="contattiBtn">📞 Contatti</button>
+                <button id="pulisciBtn">🧹 Pulisci Dati</button>
+            </div>
+        </div>
+        <div id="notaOutputContainer" contenteditable="true"></div>
+        <!-- Contatori affiancati -->
+        <div class="contatori-container">
+            <div class="contatore-box">
+                <div class="titolo">Dispositive</div>
+                <div class="numero" id="contatoreDispositive">0</div>
+            </div>
+            <div class="contatore-box">
+                <div class="titolo">Informative</div>
+                <div class="numero" id="contatoreInformative">0</div>
+            </div>
+        </div>
+    </div>
+    <div class="right">
+        <h2>Motivi Rapidi</h2>
+        <div class="box"><label><input type="checkbox" id="chkConsumi"> Info su consumi e tariffe sulle forniture</label></div>
+        <div class="box">
+            <label><input type="checkbox" id="chkInfo"> Info bolletta n.</label>
+            <div class="inline"><input type="text" id="bollettaInfo"> Luce <input type="checkbox" id="infoLuce"> Gas <input type="checkbox" id="infoGas"></div>
+        </div>
+        <div class="box">
+            <label><input type="checkbox" id="chkRientro"> Piano di Rientro bolletta n.</label>
+            <div class="inline"><input type="text" id="bollettaRientro"> Luce <input type="checkbox" id="rientroLuce"> Gas <input type="checkbox" id="rientroGas"></div>
+        </div>
+        <!-- Estratto Conto con Luce e Gas sulla stessa riga -->
+        <div class="box inline">
+            <label><input type="checkbox" id="chkEstratto"> Estratto Conto</label>
+            <label>Luce <input type="checkbox" id="estrattoLuce"></label>
+            <label>Gas <input type="checkbox" id="estrattoGas"></label>
+        </div>
+        <div class="box">
+            <label><input type="checkbox" id="chkInvioBolletta"> Invio bolletta n.</label>
+            <div class="inline"><input type="text" id="numeroFattura"> Luce <input type="checkbox" id="fatturaLuce"> Gas <input type="checkbox" id="fatturaGas"></div>
+        </div>
+
+        <!-- Nuovo checkbox Verifica copertura fibra (sopra Mancanza Energia) -->
+        <div class="box"><label><input type="checkbox" id="chkVerificaFibra"> Verifica copertura fibra</label></div>
+
+        <div class="box"><label><input type="checkbox" id="chkMancanza"> Mancanza Energia elettrica</label></div>
+        <div class="box"><label><input type="checkbox" id="chkFibra"> Info su fibra già attiva</label></div>
+        <div class="box"><label><input type="checkbox" id="chkEnelX"> Info su Enel X</label></div>
+        <div class="box"><label><input type="checkbox" id="chkTel"> Info su telefonate di altri operatori</label></div>
+
+        <!-- Tasto Inserisci Motivo spostato QUI -->
+        <button id="addMotivoBtn">Inserisci Motivo</button>
+
+        <!-- Sezione Dispositive -->
+        <div style="margin-top: 15px; border-top: 1px dashed #2a6fdb; padding-top: 10px;">
+            <h3 style="font-size: 18px; margin: 0 0 10px 0; color: #17a2b8;">📋 Dispositive</h3>
+            <select id="dispositiveSelect">
+                <option value="">-- Seleziona una dispositiva --</option>
+                <option value="Modifica indirizzi fornitura">Modifica indirizzi fornitura</option>
+                <option value="Modifica indirizzi fatturazione">Modifica indirizzi fatturazione</option>
+                <option value="Invio Case">Invio Case</option>
+                <option value="Revoca VAS">Revoca VAS</option>
+                <option value="Revoca SDD">Revoca SDD</option>
+                <option value="Modifica Residenza">Modifica Residenza</option>
+                <option value="Cambio Uso">Cambio Uso</option>
+                <option value="Modifica Tipologia Bolletta">Modifica Tipologia Bolletta</option>
+                <option value="Risoluzione Mutuo Consenso">Risoluzione Mutuo Consenso</option>
+                <option value="Info Punti EnelPremia">Info Punti EnelPremia</option>
+            </select>
+            <button id="inserisciDispositivaBtn">📝 Inserisci Dispositiva</button>
+        </div>
+    </div>
+    <div class="right2">
+        <h2>Contratti Primari</h2>
+        <select id="contrattoSelect">
+            <option value="">-- Seleziona --</option>
+            <option value="SWA">SWA Luce</option>
+            <option value="SWA">SWA Gas</option>
+            <option value="VCF">VCF</option>
+            <option value="SUBENTRO">SUBENTRO Luce</option>
+            <option value="SUBENTRO">SUBENTRO Gas</option>
+            <option value="ATTIVAZIONE">ATTIVAZIONE Luce</option>
+            <option value="ATTIVAZIONE">ATTIVAZIONE Gas</option>
+            <option value="FIBRA">FIBRA</option>
+            <option value="CONSENSI">Consensi marketing</option>
+            <option value="LEAD">Lead</option>
+            <option value="ATTIVAZIONE BW">Attivazione BW</option>
+            <option value="ATTIVAZIONE SDD">Attivazione SDD</option>
+        </select>
+        <div id="bloccoStandard" class="hidden">
+            <div class="box"><label>Numero contratto</label><input type="text" id="numeroContratto" class="input-large"></div>
+            <div class="box inline"><label>BW <input type="checkbox" id="bwCheck"></label><label>SDD <input type="checkbox" id="sddCheck"></label></div>
+        </div>
+        <div id="bloccoPratica" class="hidden">
+            <div class="box"><label>Numero pratica</label><input type="text" id="numeroPratica" class="input-large"></div>
+        </div>
+        <div id="bloccoLuceGas" class="hidden">
+            <div class="box inline"><label>Luce <input type="checkbox" id="lgLuce"></label><label>Gas <input type="checkbox" id="lgGas"></label></div>
+        </div>
+        <button id="inserisciContrattoBtn">📝 Inserisci Contratto</button>
+        <div class="section-title">Contratti Secondari</div>
+        <select id="contrattoSecondarioSelect">
+            <option value="">-- Seleziona --</option>
+            <option value="RVC">RVC</option>
+            <option value="VOLTURA S.A.">VOLTURA S.A.</option>
+            <option value="VOLTURA C.A.">VOLTURA C.A.</option>
+            <option value="ALLACCIO + ATTIVAZIONE">ALLACCIO + ATTIVAZIONE</option>
+            <option value="CAMBIO POTENZA">CAMBIO POTENZA A</option>
+            <option value="LETTURA CONTATORE">LETTURA CONTATORE</option>
+            <option value="DISDETTA CON SUGGELLO">DISDETTA CON SUGGELLO</option>
+            <option value="VERIFICA CONTATORE">VERIFICA CONTATORE</option>
+        </select>
+        <div id="bloccoSecondarioStandard" class="hidden">
+            <div class="box inline"><label>Luce <input type="checkbox" id="secLuce"></label><label>Gas <input type="checkbox" id="secGas"></label></div>
+            <div class="box"><label>Numero contratto</label><input type="text" id="numeroContrattoSec" class="input-large"></div>
+            <div class="box inline"><label>BW <input type="checkbox" id="bwCheckSec"></label><label>SDD <input type="checkbox" id="sddCheckSec"></label></div>
+        </div>
+        <div id="bloccoKwh" class="hidden">
+            <div class="box"><label>Numero Kwh</label><input type="text" id="numeroKwh" class="input-large"></div>
+        </div>
+        <div id="bloccoDisdetta" class="hidden">
+            <div class="box inline"><label>Luce <input type="checkbox" id="disdettaLuce"></label><label>Gas <input type="checkbox" id="disdettaGas"></label></div>
+            <div class="box"><label>Numero pratica</label><input type="text" id="numeroPraticaDisdetta" class="input-large"></div>
+        </div>
+        <button id="inserisciContrattoSecondarioBtn">📝 Inserisci Contratto</button>
+
+        <!-- Nuova sezione Assegnazione attività (sopra Interessi) -->
+        <div class="section-title">Assegnazione attività</div>
+        <div class="box inline">
+            <label><input type="checkbox" id="chkAssegnazione"> Assegnazione attività</label>
+            <input type="text" id="testoAssegnazione" placeholder="Commento" style="width: 60%;">
+        </div>
+        <button id="inserisciAssegnazioneBtn">📝 Inserisci Assegnazione</button>
+
+        <div class="section-title">Interessi</div>
+        <div class="box"><label><input type="checkbox" id="interessiLuce"> Non interessato a energia elettrica</label></div>
+        <div class="box"><label><input type="checkbox" id="interessiGas"> Non interessato al Gas</label></div>
+        <div class="box"><label><input type="checkbox" id="interessiFibra"> Non interessato alla fibra</label></div>
+        <button id="inserisciInteressiBtn">📝 Inserisci Interessi</button>
+    </div>
+</div>
+
+<!-- Popup Dati di Contatto (con campi date e time) -->
+<div id="contattiModal" class="modal">
+    <div class="modal-content">
+        <h2 style="margin-top:0;">📞 Dati di Contatto</h2>
+        
+        <div class="contact-section">
+            <h3 id="titolareTitle" style="margin:0 0 8px;">👤 Titolare</h3>
+            <div class="fields-row">
+                <div><label>🔴 CF</label><input type="text" id="cfTitolareModal" placeholder="Codice Fiscale"></div>
+                <div><label>📱 Cell</label><input type="text" id="cellTitolare" placeholder="Cellulare"></div>
+                <div><label>📧 Email</label><input type="text" id="emailTitolare" placeholder="Email"></div>
+            </div>
+        </div>
+        
+        <div class="contact-section">
+            <h3 id="referenteTitle" style="margin:0 0 8px;">👤 Referente</h3>
+            <div class="fields-row">
+                <div><label>🔴 CF</label><input type="text" id="cfReferenteModal" placeholder="Codice Fiscale"></div>
+                <div><label>📱 Cell</label><input type="text" id="cellReferente" placeholder="Cellulare"></div>
+                <div><label>📧 Email</label><input type="text" id="emailReferente" placeholder="Email"></div>
+            </div>
+        </div>
+
+        <!-- CAMPI DATA E ORA NATIVI (ora vuoti di default) -->
+        <div class="contact-datetime">
+            <div><label>📅 Data Contatto:</label><input type="date" id="dataContatto" value=""></div>
+            <div><label>⏰ Ora Contatto:</label><input type="time" id="oraContatto" value=""></div>
+        </div>
+        
+        <div class="notes-section">
+            <h3 style="margin:0 0 8px;">📋 Note Personali</h3>
+            <textarea id="notePersonali" placeholder="Scrivi qui note personali sui contatti..."></textarea>
+        </div>
+        
+        <div class="button-row">
+            <button id="salvaContattiBtn">💾 Salva</button>
+            <button id="copiaDatiBtn">📋 Copia Dati</button>
+            <button id="pulisciContattiBtn">🧹 Pulisci Dati</button>
+            <button id="chiudiContattiBtn">❌ Chiudi</button>
+        </div>
+    </div>
+</div>
+
+<!-- Popup Report Contratti (dinamico) -->
+<div id="reportModal" class="modal">
+    <div class="modal-content" style="width: 950px;">
+        <div class="report-header">
+            <h2 style="color: #1a3a6c; border-bottom: 2px solid #2a6fdb; padding-bottom: 10px;">📋 Report Contratti Primari</h2>
+            <div style="font-size: 20px; font-weight: bold; margin: 15px 0 5px; color: #2a6fdb;">Tutti i contratti</div>
+            <div id="totalContrattiDisplay" style="font-size: 24px; font-weight: bold;">0</div>
+            <div class="report-total" id="totalContrattiText">Totale contratti: 0</div>
+        </div>
+        
+        <h3 style="color: #1a3a6c; margin-top: 0;">Elenco Contratti</h3>
+        <table class="report-table" id="reportTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Tipo Contratto</th>
+                    <th>Numero Contratto</th>
+                    <th>BW</th>
+                    <th>SDD</th>
+                    <th>Data</th>
+                    <th>Nota</th>
+                    <th>Chiuso</th>
+                    <th>In attesa</th>
+                </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+        </table>
+        
+        <div class="report-actions">
+            <button id="esportaReportBtn">📤 Esporta Report</button>
+            <button id="resetReportBtn">🔄 Reset Report</button>
+            <button id="chiudiReportBtn">❌ Chiudi</button>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP RISERVATO: DIARIO SEGRETO (COMPATTO) -->
+<div id="secretDiaryModal" class="modal">
+    <div class="modal-content">
+        <h2 style="color: #1a3a6c; border-bottom: 2px solid #2a6fdb; padding-bottom: 8px;">📖 Diario Riservato - Storico Note</h2>
+        <div id="diaryEntriesContainer" class="diary-entries"></div>
+        <div style="text-align: center; margin-top: 20px;">
+            <button onclick="document.getElementById('secretDiaryModal').style.display='none'" style="background: #6c757d; padding: 8px 25px;">❌ Chiudi</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== VARIABILI GLOBALI ====================
+    const oggi = new Date();
+    document.getElementById("dataNota").textContent = oggi.toLocaleDateString("it-IT");
+    let progressivo = 1;
+    let notaGenerata = false;
+
+    // Archivi
+    let contractsList = [];
+    let contractIdCounter = 1;
+    let notesArchive = [];
+
+    // Contatori
+    let contatoreDispositive = 0;
+    let contatoreInformative = 0;
+    const dispDiv = document.getElementById("contatoreDispositive");
+    const infoDiv = document.getElementById("contatoreInformative");
+
+    // Liste prefissi - DISPOSITIVE (aggiunte tutte le opzioni della select)
+    const dispositiviPrefissi = [
+        "Estratto Conto",
+        "Piano di Rientro",
+        "CAMBIO POTENZA A",
+        "RVC",
+        "DISDETTA CON SUGGELLO",
+        "VOLTURA S.A.",
+        "VOLTURA C.A.",
+        "ALLACCIO + ATTIVAZIONE",
+        "VERIFICA CONTATORE",
+        // Aggiunte dalla select Dispositive
+        "Modifica indirizzi fornitura",
+        "Modifica indirizzi fatturazione",
+        "Invio Case",
+        "Revoca VAS",
+        "Revoca SDD",
+        "Modifica Residenza",
+        "Cambio Uso",
+        "Modifica Tipologia Bolletta",
+        "Risoluzione Mutuo Consenso",
+        "Info Punti EnelPremia"
+    ];
+
+    // Liste prefissi - INFORMATIVE (aggiunto Verifica copertura fibra)
+    const informativePrefissi = [
+        "Assegnazione attività",
+        "Dati contatto aggiornati",
+        "Lettura contatore",
+        "Invio bolletta n.",
+        "Verifica copertura fibra"
+    ];
+
+    function incrementaContatoriSeMatch(testoInserito) {
+        // Dispositive
+        for (let prefisso of dispositiviPrefissi) {
+            if (testoInserito.startsWith(prefisso)) {
+                contatoreDispositive++;
+                dispDiv.innerText = contatoreDispositive;
+                break;
+            }
+        }
+        // Informative
+        for (let prefisso of informativePrefissi) {
+            if (testoInserito.startsWith(prefisso)) {
+                contatoreInformative++;
+                infoDiv.innerText = contatoreInformative;
+                break;
+            }
+        }
+    }
+
+    // ==================== FUNZIONI REPORT CONTRATTI ====================
+    function addContractToReport(tipo, numero, bw, sdd, data, nota) {
+        const contract = {
+            id: contractIdCounter++,
+            tipo: tipo,
+            numero: numero || '-',
+            bw: bw ? 'Si' : 'No',
+            sdd: sdd ? 'Si' : 'No',
+            data: data,
+            nota: nota
+        };
+        contractsList.push(contract);
+    }
+
+    function aggiornaReportModal() {
+        const tbody = document.getElementById('reportTableBody');
+        tbody.innerHTML = '';
+        contractsList.forEach((c, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${c.tipo}</td>
+                <td>${c.numero}</td>
+                <td>${c.bw}</td>
+                <td>${c.sdd}</td>
+                <td>${c.data}</td>
+                <td>${c.nota}</td>
+                <td><input type="checkbox"></td>
+                <td><input type="checkbox"></td>
+            `;
+            tbody.appendChild(row);
+        });
+        const total = contractsList.length;
+        document.getElementById('totalContrattiDisplay').innerText = total;
+        document.getElementById('totalContrattiText').innerText = `Totale contratti: ${total}`;
+    }
+
+    // ==================== LOGICA BLOCCHI CONTRATTI ====================
+    document.getElementById("contrattoSelect").addEventListener("change", function() {
+        const val = this.options[this.selectedIndex].text;
+        document.getElementById("bloccoStandard").classList.toggle("hidden", !["SWA Luce", "SWA Gas", "VCF", "SUBENTRO Luce", "SUBENTRO Gas", "ATTIVAZIONE Luce", "ATTIVAZIONE Gas", "FIBRA"].includes(val));
+        document.getElementById("bloccoPratica").classList.toggle("hidden", !["Consensi marketing", "Lead"].includes(val));
+        document.getElementById("bloccoLuceGas").classList.toggle("hidden", !["Attivazione BW", "Attivazione SDD"].includes(val));
+    });
+    document.getElementById("contrattoSecondarioSelect").addEventListener("change", function() {
+        const val = this.value;
+        document.getElementById("bloccoSecondarioStandard").classList.toggle("hidden", !["RVC","VOLTURA S.A.","VOLTURA C.A.","ALLACCIO + ATTIVAZIONE"].includes(val));
+        document.getElementById("bloccoKwh").classList.toggle("hidden", !["CAMBIO POTENZA","LETTURA CONTATORE"].includes(val));
+        document.getElementById("bloccoDisdetta").classList.toggle("hidden", !["DISDETTA CON SUGGELLO", "VERIFICA CONTATORE"].includes(val));
+    });
+
+    // ==================== CONTATTI POPUP ====================
+    document.getElementById("contattiBtn").onclick = function() {
+        const titValue = document.getElementById("titolare").value.trim();
+        const refValue = document.getElementById("referente").value.trim();
+        document.getElementById("titolareTitle").innerHTML = "👤 Titolare: " + (titValue || "Non specificato");
+        document.getElementById("referenteTitle").innerHTML = "👤 Referente: " + (refValue || "Non specificato");
+        document.getElementById("contattiModal").style.display = "flex";
+    };
+
+    document.getElementById("chiudiContattiBtn").onclick = function() {
+        document.getElementById("contattiModal").style.display = "none";
+    };
+
+    document.getElementById("salvaContattiBtn").onclick = function() {
+        document.getElementById("contattiModal").style.display = "none";
+    };
+
+    document.getElementById("pulisciContattiBtn").onclick = function() {
+        document.getElementById("cfTitolareModal").value = "";
+        document.getElementById("cellTitolare").value = "";
+        document.getElementById("emailTitolare").value = "";
+        document.getElementById("cfReferenteModal").value = "";
+        document.getElementById("cellReferente").value = "";
+        document.getElementById("emailReferente").value = "";
+        document.getElementById("dataContatto").value = "";
+        document.getElementById("oraContatto").value = "";
+        document.getElementById("notePersonali").value = "";
+    };
+
+    document.getElementById("copiaDatiBtn").onclick = function() {
+        const tit = document.getElementById("titolareTitle").innerText;
+        const cfT = document.getElementById("cfTitolareModal").value;
+        const cellT = document.getElementById("cellTitolare").value;
+        const emailT = document.getElementById("emailTitolare").value;
+        const ref = document.getElementById("referenteTitle").innerText;
+        const cfR = document.getElementById("cfReferenteModal").value;
+        const cellR = document.getElementById("cellReferente").value;
+        const emailR = document.getElementById("emailReferente").value;
+        const data = document.getElementById("dataContatto").value;
+        const ora = document.getElementById("oraContatto").value;
+        const note = document.getElementById("notePersonali").value;
+
+        let text = `${tit}\nCF: ${cfT}\nCell: ${cellT}\nEmail: ${emailT}\n\n`;
+        text += `${ref}\nCF: ${cfR}\nCell: ${cellR}\nEmail: ${emailR}\n\n`;
+        text += `Data contatto: ${data} - Ora: ${ora}\n\nNote personali:\n${note}`;
+        navigator.clipboard.writeText(text).then(() => alert("✅ Dati copiati!")).catch(() => alert("❌ Errore"));
+    };
+
+    // ==================== INSERISCI CONTRATTO PRIMARIO ====================
+    document.getElementById("inserisciContrattoBtn").onclick = function() {
+        const sel = document.getElementById("contrattoSelect");
+        const tipoBase = sel.value;
+        const testoIntero = sel.options[sel.selectedIndex].text;
+        const num = document.getElementById("numeroContratto").value.trim().toUpperCase();
+        const numP = document.getElementById("numeroPratica").value.trim().toUpperCase();
+        const bw = document.getElementById("bwCheck").checked;
+        const sdd = document.getElementById("sddCheck").checked;
+        const data = oggi.toLocaleDateString("it-IT");
+        const nota = "Nota " + progressivo;
+
+        let finale = "", numeroContratto = "", tipo = testoIntero;
+
+        if (["SWA","VCF","SUBENTRO","ATTIVAZIONE","FIBRA"].includes(tipoBase)) {
+            if(!num) return;
+            finale = `${testoIntero} Contratto ${num}${bw ? " + BW" : ""}${sdd ? " + SDD" : ""}`;
+            numeroContratto = num;
+        } else if (["CONSENSI","LEAD"].includes(tipoBase)) {
+            if(!numP) return;
+            finale = `${testoIntero} n. ${numP}`;
+            numeroContratto = numP;
+            tipo = testoIntero + " (pratica)";
+        } else if (tipoBase.includes("ATTIVAZIONE")) {
+            let serv = [];
+            if(document.getElementById("lgLuce").checked) serv.push("luce");
+            if(document.getElementById("lgGas").checked) serv.push("gas");
+            finale = `${tipoBase} per ${serv.join(" e ")}`;
+            numeroContratto = "-";
+            tipo = `${tipoBase} (${serv.join("/")})`;
+        }
+        if(finale) {
+            const m = document.getElementById("motivo");
+            m.value += (m.value ? " - " : "") + finale;
+            addContractToReport(tipo, numeroContratto, bw, sdd, data, nota);
+            incrementaContatoriSeMatch(finale);
+        }
+        // Reset campi
+        document.getElementById("numeroContratto").value = "";
+        document.getElementById("numeroPratica").value = "";
+        document.getElementById("bwCheck").checked = false;
+        document.getElementById("sddCheck").checked = false;
+        document.getElementById("lgLuce").checked = false;
+        document.getElementById("lgGas").checked = false;
+        sel.value = "";
+        sel.dispatchEvent(new Event('change'));
+    };
+
+    // ==================== INSERISCI CONTRATTO SECONDARIO ====================
+    document.getElementById("inserisciContrattoSecondarioBtn").onclick = function() {
+        const sel = document.getElementById("contrattoSecondarioSelect");
+        const tipo = sel.value;
+        const num = document.getElementById("numeroContrattoSec").value.trim().toUpperCase();
+        const kwh = document.getElementById("numeroKwh").value.trim().toUpperCase();
+        const prac = document.getElementById("numeroPraticaDisdetta").value.trim().toUpperCase();
+        const bw = document.getElementById("bwCheckSec").checked;
+        const sdd = document.getElementById("sddCheckSec").checked;
+        const data = oggi.toLocaleDateString("it-IT");
+        const nota = "Nota " + progressivo;
+
+        let finale = "", numeroContratto = "", tipoVisualizzato = tipo;
+        let serv = [];
+        if(document.getElementById("secLuce").checked) serv.push("Luce");
+        if(document.getElementById("secGas").checked) serv.push("Gas");
+
+        if (["RVC","VOLTURA S.A.","VOLTURA C.A.","ALLACCIO + ATTIVAZIONE"].includes(tipo)) {
+            finale = `${tipo} ${serv.join(" e ")} Contratto ${num}`;
+            if(bw) finale += " + BW";
+            if(sdd) finale += " + SDD";
+            numeroContratto = num;
+            tipoVisualizzato = `${tipo} ${serv.join("/")}`;
+        } else if (["CAMBIO POTENZA","LETTURA CONTATORE"].includes(tipo)) {
+            finale = `${tipo} ${kwh} Kwh`;
+            numeroContratto = kwh + " Kwh";
+        } else if (["DISDETTA CON SUGGELLO","VERIFICA CONTATORE"].includes(tipo)) {
+            finale = `${tipo} ${serv.join(" e ")} n. ${prac}`;
+            numeroContratto = prac;
+            tipoVisualizzato = `${tipo} ${serv.join("/")}`;
+        }
+        if(finale) {
+            const m = document.getElementById("motivo");
+            m.value += (m.value ? " - " : "") + finale;
+            addContractToReport(tipoVisualizzato, numeroContratto, bw, sdd, data, nota);
+            incrementaContatoriSeMatch(finale);
+        }
+        // Reset
+        document.getElementById("numeroContrattoSec").value = "";
+        document.getElementById("numeroKwh").value = "";
+        document.getElementById("numeroPraticaDisdetta").value = "";
+        document.getElementById("secLuce").checked = false;
+        document.getElementById("secGas").checked = false;
+        document.getElementById("bwCheckSec").checked = false;
+        document.getElementById("sddCheckSec").checked = false;
+        document.getElementById("disdettaLuce").checked = false;
+        document.getElementById("disdettaGas").checked = false;
+        sel.value = "";
+        sel.dispatchEvent(new Event('change'));
+    };
+
+    // ==================== INSERISCI INTERESSI ====================
+    document.getElementById("inserisciInteressiBtn").onclick = function() {
+        let scelti = [];
+        if(document.getElementById("interessiLuce").checked) scelti.push("Non interessato a energia elettrica");
+        if(document.getElementById("interessiGas").checked) scelti.push("Non interessato al Gas");
+        if(document.getElementById("interessiFibra").checked) scelti.push("Non interessato alla fibra");
+        if(scelti.length > 0) {
+            const m = document.getElementById("motivo");
+            m.value += (m.value ? " - " : "") + scelti.join(" - ");
+        }
+        document.getElementById("interessiLuce").checked = false;
+        document.getElementById("interessiGas").checked = false;
+        document.getElementById("interessiFibra").checked = false;
+    };
+
+    // ==================== INSERISCI DISPOSITIVA ====================
+    document.getElementById("inserisciDispositivaBtn").onclick = function() {
+        const select = document.getElementById("dispositiveSelect");
+        const testo = select.value;
+        if (testo) {
+            const m = document.getElementById("motivo");
+            m.value += (m.value ? " - " : "") + testo;
+            select.value = "";
+            incrementaContatoriSeMatch(testo);
+        } else {
+            alert("Seleziona una dispositiva");
+        }
+    };
+
+    // ==================== INSERISCI ASSEGNAZIONE ====================
+    document.getElementById("inserisciAssegnazioneBtn").onclick = function() {
+        const checkbox = document.getElementById("chkAssegnazione");
+        const commento = document.getElementById("testoAssegnazione").value.trim();
+        if (!checkbox.checked) {
+            alert("Seleziona il checkbox Assegnazione attività");
+            return;
+        }
+        if (!commento) {
+            alert("Inserisci un commento");
+            return;
+        }
+        const testo = "Assegnazione attività: " + commento;
+        const m = document.getElementById("motivo");
+        m.value += (m.value ? " - " : "") + testo;
+        // Reset
+        checkbox.checked = false;
+        document.getElementById("testoAssegnazione").value = "";
+        incrementaContatoriSeMatch(testo);
+    };
+
+    // ==================== MOTIVI RAPIDI ====================
+    function inserisciMotivo() {
+        let motivi = [];
+
+        if (document.getElementById("chkConsumi").checked) motivi.push("Info su consumi e tariffe sulle forniture");
+        if (document.getElementById("chkInfo").checked) {
+            let testo = "Info bolletta n.";
+            let num = document.getElementById("bollettaInfo").value.trim();
+            if (num) testo += " " + num;
+            let servizi = [];
+            if (document.getElementById("infoLuce").checked) servizi.push("Luce");
+            if (document.getElementById("infoGas").checked) servizi.push("Gas");
+            if (servizi.length > 0) testo += " " + servizi.join(" e ");
+            motivi.push(testo);
+        }
+        if (document.getElementById("chkRientro").checked) {
+            let testo = "Piano di Rientro bolletta n.";
+            let num = document.getElementById("bollettaRientro").value.trim();
+            if (num) testo += " " + num;
+            let servizi = [];
+            if (document.getElementById("rientroLuce").checked) servizi.push("Luce");
+            if (document.getElementById("rientroGas").checked) servizi.push("Gas");
+            if (servizi.length > 0) testo += " " + servizi.join(" e ");
+            motivi.push(testo);
+        }
+        if (document.getElementById("chkEstratto").checked) {
+            let testo = "Estratto Conto";
+            let servizi = [];
+            if (document.getElementById("estrattoLuce").checked) servizi.push("Luce");
+            if (document.getElementById("estrattoGas").checked) servizi.push("Gas");
+            if (servizi.length > 0) testo += " " + servizi.join(" e ");
+            motivi.push(testo);
+        }
+        if (document.getElementById("chkInvioBolletta").checked) {
+            let testo = "Invio bolletta n.";
+            let num = document.getElementById("numeroFattura").value.trim();
+            if (num) testo += " " + num;
+            let servizi = [];
+            if (document.getElementById("fatturaLuce").checked) servizi.push("Luce");
+            if (document.getElementById("fatturaGas").checked) servizi.push("Gas");
+            if (servizi.length > 0) testo += " " + servizi.join(" e ");
+            motivi.push(testo);
+        }
+
+        // Nuovo motivo: Verifica copertura fibra
+        if (document.getElementById("chkVerificaFibra").checked) motivi.push("Verifica copertura fibra");
+
+        if (document.getElementById("chkMancanza").checked) motivi.push("Mancanza Energia elettrica. Stato conti Ok. Chiamerà distributore");
+        if (document.getElementById("chkFibra").checked) motivi.push("Info su fibra già attiva. Trasferisco a reparto competente");
+        if (document.getElementById("chkEnelX").checked) motivi.push("Info su Enel X. Trasferisco a reparto competente");
+        if (document.getElementById("chkTel").checked) motivi.push("Info su telefonate di altri operatori");
+
+        const campoMotivo = document.getElementById("motivo");
+        let currentText = campoMotivo.value;
+        const contattiPossibili = [
+            "Dati contatto verificati",
+            "Dati contatto aggiornati",
+            "Utente rifiuta di fornire / aggiornare dati contatto"
+        ];
+        contattiPossibili.forEach(testo => {
+            const regex = new RegExp(`(^|\\s-\\s)${testo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'g');
+            currentText = currentText.replace(regex, '');
+        });
+        currentText = currentText.replace(/\s*-\s*/g, ' - ').trim();
+        if (currentText.startsWith('- ')) currentText = currentText.substring(2);
+        if (currentText.endsWith(' -')) currentText = currentText.substring(0, currentText.length - 2);
+        campoMotivo.value = currentText;
+
+        if (motivi.length > 0) {
+            const nuovoTesto = motivi.join(" - ");
+            campoMotivo.value += (campoMotivo.value ? " - " : "") + nuovoTesto;
+            for (let motivo of motivi) {
+                incrementaContatoriSeMatch(motivo);
+            }
+        }
+
+        // Reset checkboxes
+        document.getElementById("chkConsumi").checked = false;
+        document.getElementById("chkInfo").checked = false;
+        document.getElementById("chkRientro").checked = false;
+        document.getElementById("chkEstratto").checked = false;
+        document.getElementById("chkInvioBolletta").checked = false;
+        document.getElementById("chkVerificaFibra").checked = false; // reset nuovo
+        document.getElementById("chkMancanza").checked = false;
+        document.getElementById("chkFibra").checked = false;
+        document.getElementById("chkEnelX").checked = false;
+        document.getElementById("chkTel").checked = false;
+
+        // Reset campi input
+        document.getElementById("infoLuce").checked = false;
+        document.getElementById("infoGas").checked = false;
+        document.getElementById("rientroLuce").checked = false;
+        document.getElementById("rientroGas").checked = false;
+        document.getElementById("estrattoLuce").checked = false;
+        document.getElementById("estrattoGas").checked = false;
+        document.getElementById("fatturaLuce").checked = false;
+        document.getElementById("fatturaGas").checked = false;
+        document.getElementById("bollettaInfo").value = "";
+        document.getElementById("bollettaRientro").value = "";
+        document.getElementById("numeroFattura").value = "";
+    }
+    document.getElementById("addMotivoBtn").onclick = inserisciMotivo;
+
+    // ==================== CREA NOTA ====================
+    document.getElementById("creaBtn").onclick = function() {
+        const titolare = document.getElementById("titolare").value.trim();
+        const referente = document.getElementById("referente").value.trim();
+        const dato = document.getElementById("dato").value.trim();
+        const contattoSelect = document.getElementById("contatto");
+        const contattoText = contattoSelect.options[contattoSelect.selectedIndex].text;
+        let motivo = document.getElementById("motivo").value.trim();
+
+        if (!motivo.endsWith(contattoText)) {
+            const regex = new RegExp(`(^|\\s-\\s)${contattoText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'g');
+            motivo = motivo.replace(regex, '');
+            motivo = motivo.replace(/\s*-\s*/g, ' - ').trim();
+            if (motivo.startsWith('- ')) motivo = motivo.substring(2);
+            if (motivo.endsWith(' -')) motivo = motivo.substring(0, motivo.length - 2);
+            if (motivo) motivo += " - " + contattoText;
+            else motivo = contattoText;
+            document.getElementById("motivo").value = motivo;
+        }
+
+        if (!contattoSelect.value || !titolare || !dato || !motivo) return;
+
+        let nota = referente ? `Ci contatta referente <b>${referente}</b> per conto del titolare <b>${titolare}</b><br>` : `Ci contatta titolare <b>${titolare}</b><br>`;
+        nota += `<b>Dato tecnico:</b> ${dato}<br>Motivo: ${motivo}.`;
+        document.getElementById("notaOutputContainer").innerHTML = nota;
+        notaGenerata = true;
+
+        // Incrementa contatore Informative se il contatto è "Dati contatto aggiornati"
+        if (contattoText === "Dati contatto aggiornati") {
+            incrementaContatoriSeMatch("Dati contatto aggiornati");
+        }
+    };
+
+    // ==================== SALVA NOTA (archivia) ====================
+    document.getElementById("salvaBtn").onclick = function() {
+        if (!notaGenerata) return;
+
+        const titolare = document.getElementById("titolare").value.trim();
+        const referente = document.getElementById("referente").value.trim();
+        const dato = document.getElementById("dato").value.trim();
+        const motivo = document.getElementById("motivo").value.trim();
+        const contattoSelect = document.getElementById("contatto");
+        const contattoText = contattoSelect.options[contattoSelect.selectedIndex].text;
+
+        const cfTitolare = document.getElementById("cfTitolareModal").value.trim();
+        const cellTitolare = document.getElementById("cellTitolare").value.trim();
+        const emailTitolare = document.getElementById("emailTitolare").value.trim();
+        const cfReferente = document.getElementById("cfReferenteModal").value.trim();
+        const cellReferente = document.getElementById("cellReferente").value.trim();
+        const emailReferente = document.getElementById("emailReferente").value.trim();
+        const dataContatto = document.getElementById("dataContatto").value;
+        const oraContatto = document.getElementById("oraContatto").value;
+        const notePersonali = document.getElementById("notePersonali").value.trim();
+
+        const notaHtml = document.getElementById("notaOutputContainer").innerHTML;
+        const notaNumero = "Nota " + progressivo;
+        const dataNota = document.getElementById("dataNota").innerText;
+
+        const notaSalvata = {
+            id: notesArchive.length + 1,
+            progressivo: notaNumero,
+            dataNota: dataNota,
+            titolare: titolare,
+            referente: referente,
+            datoTecnico: dato,
+            motivo: motivo,
+            contatto: contattoText,
+            cfTitolare: cfTitolare,
+            cellTitolare: cellTitolare,
+            emailTitolare: emailTitolare,
+            cfReferente: cfReferente,
+            cellReferente: cellReferente,
+            emailReferente: emailReferente,
+            dataContatto: dataContatto,
+            oraContatto: oraContatto,
+            notePersonali: notePersonali,
+            notaHtml: notaHtml
+        };
+
+        notesArchive.push(notaSalvata);
+
+        progressivo++;
+        document.getElementById("progressivo").textContent = "Nota " + progressivo;
+        document.querySelectorAll("input, textarea").forEach(el => el.value = "");
+        document.querySelectorAll("input[type='checkbox']").forEach(el => el.checked = false);
+        document.getElementById("contatto").value = "Dati contatto verificati";
+        document.getElementById("notaOutputContainer").innerHTML = "";
+        notaGenerata = false;
+        // I contatori NON vengono resettati
+    };
+
+    // ==================== PULISCI DATI ====================
+    document.getElementById("pulisciBtn").onclick = function() { location.reload(); };
+
+    // ==================== REPORT CONTRATTI ====================
+    document.getElementById("reportContrattiBtn").onclick = function() {
+        aggiornaReportModal();
+        document.getElementById("reportModal").style.display = "flex";
+    };
+    document.getElementById("chiudiReportBtn").onclick = function() {
+        document.getElementById("reportModal").style.display = "none";
+    };
+    document.getElementById("esportaReportBtn").onclick = function() {
+        alert("Funzione 'Esporta Report' non ancora implementata.");
+    };
+    document.getElementById("resetReportBtn").onclick = function() {
+        if (confirm("Eliminare tutti i contratti dal report?")) {
+            contractsList = [];
+            contractIdCounter = 1;
+            aggiornaReportModal();
+        }
+    };
+
+    // ==================== TASTO RISERVATO (DIARIO IN ALTO A SINISTRA) ====================
+    document.getElementById("diarioSecretClick").onclick = function() {
+        const container = document.getElementById("diaryEntriesContainer");
+        container.innerHTML = "";
+
+        if (notesArchive.length === 0) {
+            container.innerHTML = "<p style='text-align: center; padding: 20px;'>Nessuna nota salvata.</p>";
+        } else {
+            notesArchive.slice().reverse().forEach(nota => {
+                const card = document.createElement("div");
+                card.className = "diary-entry-card";
+
+                const colLeft = document.createElement("div");
+                colLeft.className = "diary-col";
+                colLeft.innerHTML = `
+                    <h4>👤 Titolare</h4>
+                    <p><strong>Nome:</strong> ${nota.titolare || '-'}</p>
+                    <p><strong>CF:</strong> ${nota.cfTitolare || '-'}</p>
+                    <p><strong>Cell:</strong> ${nota.cellTitolare || '-'}</p>
+                    <p><strong>Email:</strong> ${nota.emailTitolare || '-'}</p>
+                    <h4 style="margin-top:10px;">👥 Referente</h4>
+                    <p><strong>Nome:</strong> ${nota.referente || '-'}</p>
+                    <p><strong>CF:</strong> ${nota.cfReferente || '-'}</p>
+                    <p><strong>Cell:</strong> ${nota.cellReferente || '-'}</p>
+                    <p><strong>Email:</strong> ${nota.emailReferente || '-'}</p>
+                `;
+
+                const colCenter = document.createElement("div");
+                colCenter.className = "diary-col";
+                colCenter.innerHTML = `
+                    <h4>📄 ${nota.progressivo} (${nota.dataNota})</h4>
+                    <div class="diary-note-content">
+                        ${nota.notaHtml}
+                    </div>
+                `;
+
+                const colRight = document.createElement("div");
+                colRight.className = "diary-col highlight-col";
+                colRight.innerHTML = `
+                    <h4>📋 Note Personali</h4>
+                    <p><strong>Data contatto:</strong> ${nota.dataContatto ? nota.dataContatto.split('-').reverse().join('/') : '-'}</p>
+                    <p><strong>Ora contatto:</strong> ${nota.oraContatto || '-'}</p>
+                    <div>
+                        ${nota.notePersonali || '(vuoto)'}
+                    </div>
+                `;
+
+                card.appendChild(colLeft);
+                card.appendChild(colCenter);
+                card.appendChild(colRight);
+                container.appendChild(card);
+            });
+        }
+
+        document.getElementById("secretDiaryModal").style.display = "flex";
+    };
+
+    // ==================== FUNZIONALITÀ TASTO COPIA (CON FALLBACK) ====================
+    document.getElementById("copiaBtn").addEventListener("click", function() {
+        const outputDiv = document.getElementById("notaOutputContainer");
+        const testoDaCopiare = outputDiv.innerText || outputDiv.textContent;
+
+        if (!testoDaCopiare.trim()) {
+            alert("Nessuna nota da copiare. Premi prima 'Crea Nota'.");
+            return;
+        }
+
+        function mostraNotifica() {
+            const notifica = document.getElementById("copyNotification");
+            notifica.classList.add("show");
+            setTimeout(() => {
+                notifica.classList.remove("show");
+            }, 1500);
+        }
+
+        function fallbackCopy(testo) {
+            const textarea = document.createElement("textarea");
+            textarea.value = testo;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                mostraNotifica();
+            } catch (err) {
+                alert("Impossibile copiare: " + err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(testoDaCopiare)
+                .then(mostraNotifica)
+                .catch(() => fallbackCopy(testoDaCopiare));
+        } else {
+            fallbackCopy(testoDaCopiare);
+        }
+    });
+
+    // Chiusura modali cliccando fuori
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = "none";
+        }
+    };
+</script>
+</body>
+</html>
